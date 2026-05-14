@@ -33,3 +33,12 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+
+
+# frontend dyali
+
+*/node_modules/
+*/.next/
+*/out/
+
+
