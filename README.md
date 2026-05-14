@@ -7,6 +7,8 @@
 
 AI Software Engineer Team is a multi-agent development platform powered by the OpenAI Python SDK through the GitHub Models inference API.
 
+Repository: [github.com/OthmanSALAHI/multi-agent-software-engineering](https://github.com/OthmanSALAHI/multi-agent-software-engineering)
+
 ## Overview
 
 The system receives a software request, routes it through specialized agents, and streams the results into a React frontend.
@@ -47,17 +49,22 @@ For module-specific documentation, see the README files inside each folder.
 - Code-first result rendering in the frontend
 - Clean logging and configurable runtime settings
 
+## Platform Preview
+
+![Platform preview 1](media/image.png)
+
+![Platform preview 2](media/image%202.png)
+
 ## Quick Start
 
-### 1. Clone or open the repository
+### 1. Clone the repository
 
 ```bash
-cd /mnt/d/projects/software-engineering
+git clone https://github.com/OthmanSALAHI/multi-agent-software-engineering.git
+cd multi-agent-software-engineering
 ```
 
 ### 2. Configure the backend
-
-Copy the example env file and set your GitHub token:
 
 ```bash
 cp backend/.env.example .env
@@ -197,7 +204,7 @@ No rights are granted to use, copy, modify, distribute, sublicense, or sell the 
 
 The frontend is part of this repository and follows the same repository-level restriction unless stated otherwise in a separate written agreement.
 
-## 9) Troubleshooting
+## Troubleshooting
 
 ### Problem: `GITHUB_TOKEN environment variable is not set`
 
@@ -230,7 +237,7 @@ Fix:
 1. Ensure virtual environment is active.
 2. Reinstall dependencies: `pip install -r requirements.txt`.
 
-## 10) How to Extend the System
+## How to Extend the System
 
 1. Add a new agent file inside `agents/`.
 2. Define clear role prompt and output contract.
@@ -239,7 +246,7 @@ Fix:
 5. Add tests in `tests/`.
 6. Update docs to keep architecture discoverable.
 
-## 11) Security and Production Notes
+## Security and Production Notes
 
 1. Do not commit `.env`.
 2. Keep `GITHUB_TOKEN` secret and rotate regularly.
@@ -247,7 +254,7 @@ Fix:
 4. Use a production WSGI/ASGI runtime for deployment.
 5. Add authentication/rate limiting in front of `/run` for public exposure.
 
-## 12) Quick Command Checklist
+## Quick Command Checklist
 
 ```bash
 cd /mnt/d/projects/software-engineering
