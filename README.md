@@ -1,41 +1,135 @@
-# AI Software Engineer Team Backend
+# AI Software Engineer Team
 
-A production-ready Flask backend for a multi-agent AI system that uses the OpenAI Python SDK with the GitHub Models inference API.
+![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![Flask](https://img.shields.io/badge/backend-Flask-black.svg)
+![Next.js](https://img.shields.io/badge/frontend-Next.js-black.svg)
+![License](https://img.shields.io/badge/license-proprietary-red.svg)
 
-## 1) What This Project Does
+AI Software Engineer Team is a multi-agent development platform powered by the OpenAI Python SDK through the GitHub Models inference API.
 
-This backend receives a software request from a user, runs it through a team of AI agents, and returns a structured result.
+## Overview
 
-The team flow is:
+The system receives a software request, routes it through specialized agents, and streams the results into a React frontend.
 
-1. Planner Agent creates an implementation plan.
-2. Coder Agent generates code from that plan.
-3. Reviewer Agent audits and improves the generated code.
-4. Tester Agent creates unit tests for the implementation.
+Workflow:
 
-Final output is returned as JSON:
+1. Planner Agent creates a development plan.
+2. Coder Agent generates the implementation.
+3. Reviewer Agent improves and critiques the code.
+4. Tester Agent produces validation tests.
 
-```json
-{
-  "plan": "...",
-  "code": "...",
-  "review": "...",
-  "tests": "..."
-}
+The UI shows each step as it finishes, so the plan appears before the entire workflow is complete.
+
+## Repository Layout
+
+```text
+project_root/
+├── backend/            # Flask API, agents, orchestrator, shared LLM service
+├── frontend/           # Next.js app that renders results and streams progress
+├── run_app.sh          # Convenience launcher for the backend
+├── .env                # Local backend configuration
+└── README.md           # Repository guide
 ```
 
-## 2) Core Architecture
+For module-specific documentation, see the README files inside each folder.
 
-The backend is split into independent layers:
+## Tech Stack
 
-- API Layer: HTTP endpoints for health checks and workflow execution.
-- Orchestration Layer: Agent execution pipeline and result assembly.
-- Agent Layer: Role-specific prompts and outputs.
-- Service Layer: Shared LLM communication, retries, and error handling.
-- Config Layer: Environment-driven runtime configuration.
-- Observability Layer: Request logs, agent execution logs, and error logs.
+- Backend: Flask, OpenAI Python SDK, Tenacity, Pydantic
+- Frontend: Next.js, React, TypeScript, Tailwind CSS, Framer Motion
+- Models: GitHub Models via `https://models.github.ai/inference`
 
-LLM initialization style used in this project:
+## Features
+
+- Multi-agent workflow with Planner, Coder, Reviewer, and Tester roles
+- Streaming backend events so each phase appears as it completes
+- GitHub Models selection from the frontend
+- Code-first result rendering in the frontend
+- Clean logging and configurable runtime settings
+
+## Quick Start
+
+### 1. Clone or open the repository
+
+```bash
+cd /mnt/d/projects/software-engineering
+```
+
+### 2. Configure the backend
+
+Copy the example env file and set your GitHub token:
+
+```bash
+cp backend/.env.example .env
+```
+
+Then edit `.env` and set:
+
+```env
+GITHUB_TOKEN=your_github_models_token
+MODEL_NAME=openai/gpt-4o
+BASE_URL=https://models.github.ai/inference
+API_PORT=5000
+DEBUG=True
+```
+
+### 3. Install and run the backend
+
+```bash
+./run_app.sh
+```
+
+The backend will run on `http://localhost:5000`.
+
+### 4. Install and run the frontend
+
+Open a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend will run on `http://localhost:3000`.
+
+### 5. Open the UI
+
+Visit `http://localhost:3000` and submit a prompt such as:
+
+```text
+Build a Flask JWT authentication system
+```
+
+## Backend API
+
+### `GET /health`
+
+Returns:
+
+```json
+{ "status": "ok" }
+```
+
+### `POST /run`
+
+Runs the full workflow and returns the final JSON payload.
+
+### `POST /run/stream`
+
+Streams step-by-step updates as NDJSON so the frontend can show the plan immediately after it is generated.
+
+Example request:
+
+```bash
+curl -X POST http://localhost:5000/run/stream \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Build a Flask JWT authentication system","model":"openai/gpt-4o"}'
+```
+
+## GitHub Models
+
+The backend uses this client configuration:
 
 ```python
 from openai import OpenAI
@@ -46,218 +140,62 @@ client = OpenAI(
 )
 ```
 
-## 3) Project Structure
+You can choose models such as:
 
-```text
-project_root/
-├── agents/             # Multi-agent roles and prompts
-├── api/                # Flask route handlers
-├── config/             # Environment and runtime settings
-├── logs/               # Application log output
-├── orchestrator/       # Team workflow pipeline
-├── services/           # Shared LLM integration service
-├── tests/              # API tests
-├── app.py              # Flask app entrypoint
-├── run_app.sh          # Helper script to run app from .venv
-├── requirements.txt    # Python dependencies
-├── .env.example        # Environment template
-└── README.md           # Master project documentation
-```
+- `openai/gpt-4o`
+- `openai/gpt-4.1-mini`
+- `meta/Llama-3.3-70B-Instruct`
+- `mistral-ai/Mistral-large`
+- `anthropic/claude-3.5-sonnet`
 
-Each main directory now includes its own `README.md` explaining purpose and responsibilities.
+## Development Notes
 
-## 4) Prerequisites
+- Backend source lives under [backend/](backend)
+- Frontend source lives under [frontend/](frontend)
+- Each directory contains its own README with module-level guidance
+- The frontend consumes the backend stream endpoint and renders generated code as code, not markdown
 
-1. Linux, macOS, or WSL with Bash.
-2. Python 3.11+ installed.
-3. pip installed.
-4. GitHub token configured for GitHub Models access.
+## Environment Variables
 
-## 5) Step-by-Step Setup and Run
+- `GITHUB_TOKEN`: Required GitHub Models token
+- `MODEL_NAME`: Default model name
+- `BASE_URL`: GitHub Models base URL
+- `API_PORT`: Backend port
+- `DEBUG`: Enable Flask debug mode
+- `LOG_LEVEL`: Logging verbosity
+- `REQUEST_TIMEOUT`: LLM timeout in seconds
+- `MAX_RETRIES`: Retry count for transient failures
 
-### Step 1: Go to project root
+## Logging
 
-```bash
-cd /mnt/d/projects/software-engineering
-```
+Runtime logs are written to:
 
-### Step 2: Create virtual environment
+- `backend/logs/app.log`
 
-```bash
-python3.11 -m venv .venv
-```
+## Testing
 
-### Step 3: Activate virtual environment
+Run backend tests from the backend directory:
 
 ```bash
-source .venv/bin/activate
+cd backend
+. ../.venv/bin/activate
+pytest -q
 ```
 
-Expected prompt usually contains `(.venv)`.
-
-### Step 4: Install dependencies
+Build the frontend from the frontend directory:
 
 ```bash
-pip install -r requirements.txt
+cd frontend
+npm run build
 ```
 
-### Step 5: Create runtime environment file
+## License
 
-```bash
-cp .env.example .env
-```
+Copyright (c) 2026 OTHMAN SALAHI.
 
-### Step 6: Edit `.env`
+No rights are granted to use, copy, modify, distribute, sublicense, or sell the backend or its source code without explicit written permission from OTHMAN SALAHI.
 
-Set at least these values:
-
-```env
-GITHUB_TOKEN=your_token_here
-MODEL_NAME=openai/gpt-4o
-BASE_URL=https://models.github.ai/inference
-API_PORT=5000
-DEBUG=True
-```
-
-Optional tuning values:
-
-```env
-LOG_LEVEL=INFO
-REQUEST_TIMEOUT=60
-MAX_RETRIES=3
-LLM_TEMPERATURE=0.2
-LLM_MAX_TOKENS=1800
-LLM_TOP_P=1.0
-```
-
-### Step 7: Run application (recommended)
-
-Use helper script that activates `.venv` automatically:
-
-```bash
-./run_app.sh
-```
-
-### Step 8: Alternative run command
-
-If `.venv` is already active:
-
-```bash
-python app.py
-```
-
-### Step 9: Verify service health
-
-In a second terminal:
-
-```bash
-curl -X GET http://localhost:5000/health
-```
-
-Expected response:
-
-```json
-{
-  "status": "ok"
-}
-```
-
-### Step 10: Run full AI team workflow
-
-```bash
-curl -X POST http://localhost:5000/run \
-  -H "Content-Type: application/json" \
-  -d '{"prompt":"Build a Flask JWT authentication system"}'
-```
-
-Expected response shape:
-
-```json
-{
-  "plan": "...",
-  "code": "...",
-  "review": "...",
-  "tests": "..."
-}
-```
-
-### Step 11: Run tests
-
-```bash
-pytest -v
-```
-
-## 6) API Endpoints
-
-### GET /health
-
-Purpose:
-- Health check for service readiness.
-
-Response:
-
-```json
-{
-  "status": "ok"
-}
-```
-
-### POST /run
-
-Purpose:
-- Executes full multi-agent workflow.
-
-Request body:
-
-```json
-{
-  "prompt": "Build a Flask JWT authentication system"
-}
-```
-
-Success response:
-
-```json
-{
-  "plan": "...",
-  "code": "...",
-  "review": "...",
-  "tests": "..."
-}
-```
-
-Error responses:
-- `400` for invalid input.
-- `500` for orchestration errors.
-- `503` for LLM service issues.
-
-## 7) Environment Variables Reference
-
-- `GITHUB_TOKEN`: Required. Token used by OpenAI SDK against GitHub Models.
-- `MODEL_NAME`: Model identifier. Example: `openai/gpt-4o`.
-- `BASE_URL`: Should remain `https://models.github.ai/inference` unless intentionally overridden.
-- `API_PORT`: Flask port.
-- `DEBUG`: Flask debug mode.
-- `LOG_LEVEL`: Logging level (`DEBUG`, `INFO`, `WARNING`, `ERROR`).
-- `REQUEST_TIMEOUT`: LLM request timeout in seconds.
-- `MAX_RETRIES`: Retry attempts for transient LLM failures.
-- `LLM_TEMPERATURE`: Sampling temperature.
-- `LLM_MAX_TOKENS`: Completion token limit.
-- `LLM_TOP_P`: Nucleus sampling parameter.
-
-## 8) Logging and Observability
-
-Logs are written to:
-
-- `logs/app.log`
-
-What is logged:
-
-- Incoming HTTP requests.
-- HTTP responses and status codes.
-- LLM call start/success/failure.
-- Agent execution stage transitions.
-- Exception traces for debugging.
+The frontend is part of this repository and follows the same repository-level restriction unless stated otherwise in a separate written agreement.
 
 ## 9) Troubleshooting
 
